@@ -9,7 +9,7 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-UA = {"User-Agent": "arsenal-stats personal tracker (+https://github.com/kvishnuselvam/arsenal-stats)"}
+UA = {"User-Agent": "arsenal-stats personal non-commercial tracker"}
 
 _session = requests.Session()
 _session.headers.update(UA)

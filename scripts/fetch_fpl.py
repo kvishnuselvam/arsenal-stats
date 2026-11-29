@@ -53,26 +53,29 @@ def main():
     prev = load(f"fpl/{season}/core.json", {})
     save(f"fpl/{season}/core.json", core)
 
+    # refresh player rows whenever another match has finished, not only when a whole gameweek closes
+    done = {f["id"] for f in fixtures if f.get("finished") or f.get("finished_provisional")}
     matches = load(f"fpl/{season}/matches.json", {"last_event": -1, "rows": {}})
     past = load("fpl/history_past.json", {})
-    need_rows = a.force or matches.get("last_event") != last_event
+    need_rows = a.force or matches.get("last_event") != last_event or matches.get("done_n") != len(done)
     played = [e for e in boot["elements"] if e.get("minutes", 0) > 0 or str(e["code"]) not in past]
     if not need_rows:
         played = [e for e in played if str(e["code"]) not in past]
-    print(f"FPL season {season}: last finished gameweek {last_event} "
-          f"(stored {matches.get('last_event')}), fetching {len(played)} player summaries")
+    print(f"FPL season {season}: last finished gameweek {last_event} (stored {matches.get('last_event')}), "
+          f"{len(done)} matches finished (stored {matches.get('done_n')}), fetching {len(played)} player summaries")
     for i, e in enumerate(played, 1):
         j = get_json(f"{F}/element-summary/{e['id']}/", delay=0.15)
         if not j:
             continue
         if need_rows:
             matches["rows"][str(e["id"])] = [{k: num(r.get(k)) for k in ROW_KEYS} for r in j.get("history", [])
-                                             if r.get("minutes", 0) > 0]
+                                             if r.get("minutes", 0) > 0 and r.get("fixture") in done]
         past[str(e["code"])] = [{k: num(r.get(k)) for k in PAST_KEYS} for r in j.get("history_past", [])]
         if i % 200 == 0:
             print(f"  {i}/{len(played)}")
     if need_rows:
         matches["last_event"] = last_event
+        matches["done_n"] = len(done)
         save(f"fpl/{season}/matches.json", matches)
     save("fpl/history_past.json", past)
     print("FPL done", "(gameweek data refreshed)" if need_rows else "", "prev last event", prev.get("last_event"))

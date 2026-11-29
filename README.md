@@ -2,8 +2,6 @@
 
 A personal tracker for Arsenal team and player stats in the Premier League (2020-21 onward) and the Champions League (2023-24 onward), with comparisons against other players and teams.
 
-Site: https://kvishnuselvam.github.io/arsenal-stats/
-
 ## How it updates
 
 A GitHub Actions workflow (`.github/workflows/update.yml`) runs twice a day (05:00 and 12:00 IST). It fetches any newly finished matches, refreshes Fantasy Premier League data after each gameweek, rebuilds the site data and republishes the site. A weekly heartbeat commit keeps the schedule alive through the off-season.
