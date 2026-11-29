@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://kvishnuselvam.github.io/arsenal-stats/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,5 +83,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # GitHub sometimes cannot see the uploaded site for a few seconds; wait and retry instead of failing
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before final deploy attempt
+        if: steps.deployment2.outcome == 'failure'
+        run: sleep 180
+      - if: steps.deployment2.outcome == 'failure'
         uses: actions/deploy-pages@v4
